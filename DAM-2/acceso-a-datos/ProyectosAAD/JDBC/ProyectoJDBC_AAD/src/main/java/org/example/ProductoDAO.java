@@ -1,0 +1,60 @@
+package org.example;
+
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class ProductoDAO {
+
+    public void listarProductosConCategoria() throws SQLException {
+        String sql = """
+                SELECT p.id,
+                       p.nombre AS producto,
+                       c.nombre AS categoria,
+                       p.precio,
+                       p.stock
+                FROM productos p
+                INNER JOIN categorias c ON p.categoria_id = c.id
+                ORDER BY p.id
+                """;
+
+        try (Connection connection = ConexionDB.getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+
+            System.out.println("ID | Producto | Categoría | Precio | Stock");
+            System.out.println("-----------------------------------------------------------");
+
+            boolean hayResultados = false;
+            while (rs.next()) {
+                hayResultados = true;
+                int id = rs.getInt("id");
+                String producto = rs.getString("producto");
+                String categoria = rs.getString("categoria");
+                BigDecimal precio = rs.getBigDecimal("precio");
+                int stock = rs.getInt("stock");
+
+                System.out.printf("%d | %s | %s | %.2f | %d%n",
+                        id, producto, categoria, precio, stock);
+            }
+
+            if (!hayResultados) {
+                System.out.println("(No hay productos registrados)");
+            }
+
+            ResultSetMetaData metaData = rs.getMetaData();
+            int numColumnas = metaData.getColumnCount();
+            System.out.println("\nMetadatos de la consulta:");
+            System.out.println("Número de columnas devueltas: " + numColumnas);
+            for (int i = 1; i <= numColumnas; i++) {
+                System.out.printf("Columna %d (%s) -> Tipo SQL: %s%n",
+                        i,
+                        metaData.getColumnLabel(i),
+                        metaData.getColumnTypeName(i));
+            }
+        }
+    }
+}
