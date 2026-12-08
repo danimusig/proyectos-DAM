@@ -43,5 +43,23 @@ public class Main {
             productoDAO.eliminarProducto(idGenerado);
         }
         productoDAO.eliminarProducto(9999);
+
+        System.out.println("\n=== Ejercicio 5: Venta con control transaccional ===");
+        VentaDAO ventaDAO = new VentaDAO();
+        try {
+            // Venta válida (ej. 2 unidades del producto ID 2)
+            ventaDAO.registrarVenta(2, 2);
+        } catch (StockInsuficienteException | SQLException e) {
+            System.err.println("Error en venta válida: " + e.getMessage());
+        }
+
+        try {
+            // Venta fallida por stock insuficiente (debe lanzar StockInsuficienteException y hacer rollback)
+            ventaDAO.registrarVenta(2, 1000);
+        } catch (StockInsuficienteException e) {
+            System.err.println("Excepción de negocio capturada: " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("Error SQL: " + e.getMessage());
+        }
     }
 }
