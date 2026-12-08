@@ -78,5 +78,12 @@ public class Main {
         } catch (SQLException e) {
             System.err.println("Error en la importación masiva: " + e.getMessage());
         }
+
+        System.out.println("\n=== Ejercicio 7: Procedimiento almacenado con CallableStatement ===");
+        try {
+            productoDAO.aplicarDescuentoCategoria(2, 10.0);
+        } catch (SQLException e) {
+            System.err.println("Error al aplicar descuento por categoría: " + e.getMessage());
+        }
     }
 }

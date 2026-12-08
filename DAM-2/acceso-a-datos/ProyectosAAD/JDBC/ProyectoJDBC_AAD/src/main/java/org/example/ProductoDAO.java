@@ -1,12 +1,14 @@
 package org.example;
 
 import java.math.BigDecimal;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.List;
 
 public class ProductoDAO {
@@ -195,6 +197,25 @@ public class ProductoDAO {
                 } catch (SQLException ignored) {
                 }
             }
+        }
+    }
+
+    public int aplicarDescuentoCategoria(int categoriaId, double porcentaje) throws SQLException {
+        String sql = "{call aplicar_descuento_categoria(?, ?, ?)}";
+
+        try (Connection conn = ConexionDB.getConnection();
+             CallableStatement cs = conn.prepareCall(sql)) {
+
+            cs.setInt(1, categoriaId);
+            cs.setBigDecimal(2, BigDecimal.valueOf(porcentaje));
+            cs.registerOutParameter(3, Types.INTEGER);
+
+            cs.execute();
+
+            int actualizados = cs.getInt(3);
+            System.out.printf("Descuento del %.2f%% aplicado a la categoría %d. Total de productos rebajados: %d%n",
+                    porcentaje, categoriaId, actualizados);
+            return actualizados;
         }
     }
 }
