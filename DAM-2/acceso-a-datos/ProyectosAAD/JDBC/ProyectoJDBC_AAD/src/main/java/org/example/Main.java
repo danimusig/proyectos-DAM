@@ -3,6 +3,8 @@ package org.example;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -60,6 +62,21 @@ public class Main {
             System.err.println("Excepción de negocio capturada: " + e.getMessage());
         } catch (SQLException e) {
             System.err.println("Error SQL: " + e.getMessage());
+        }
+
+        System.out.println("\n=== Ejercicio 6: Inserción masiva con Batch ===");
+        List<Producto> loteProductos = new ArrayList<>();
+        for (int i = 1; i <= 50; i++) {
+            int categoriaId = (i % 3) + 1; // Reparte entre las categorías 1, 2 y 3
+            double precio = 10.0 + (i * 1.5);
+            int stock = 5 + i;
+            loteProductos.add(new Producto("Producto Lote #" + i, precio, stock, categoriaId));
+        }
+
+        try {
+            productoDAO.importarProductosMasivos(loteProductos);
+        } catch (SQLException e) {
+            System.err.println("Error en la importación masiva: " + e.getMessage());
         }
     }
 }

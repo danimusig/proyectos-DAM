@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 public class ProductoDAO {
 
@@ -148,6 +149,52 @@ public class ProductoDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error al eliminar el producto con ID " + id + ": " + e.getMessage());
+        }
+    }
+
+    public void importarProductosMasivos(List<Producto> listaProductos) throws SQLException {
+        if (listaProductos == null || listaProductos.isEmpty()) {
+            System.out.println("No hay productos que importar.");
+            return;
+        }
+
+        String sql = "INSERT INTO productos (nombre, precio, stock, categoria_id) VALUES (?, ?, ?, ?)";
+        long inicio = System.nanoTime();
+
+        try (Connection conn = ConexionDB.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                for (Producto producto : listaProductos) {
+                    ps.setString(1, producto.getNombre());
+                    ps.setBigDecimal(2, BigDecimal.valueOf(producto.getPrecio()));
+                    ps.setInt(3, producto.getStock());
+                    ps.setInt(4, producto.getCategoriaId());
+                    ps.addBatch();
+                }
+
+                int[] resultados = ps.executeBatch();
+                conn.commit();
+
+                long fin = System.nanoTime();
+                double duracionMs = (fin - inicio) / 1_000_000.0;
+                System.out.printf("Importación masiva completada: %d productos procesados en %.2f ms.%n",
+                        resultados.length, duracionMs);
+
+            } catch (SQLException e) {
+                try {
+                    conn.rollback();
+                    System.err.println("Error en la importación masiva. Rollback ejecutado: " + e.getMessage());
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+                throw e;
+            } finally {
+                try {
+                    conn.setAutoCommit(true);
+                } catch (SQLException ignored) {
+                }
+            }
         }
     }
 }
