@@ -24,5 +24,13 @@ public class Main {
         } catch (SQLException e) {
             System.err.println("Error al listar los productos: " + e.getMessage());
         }
+
+        System.out.println("\n=== Ejercicio 3: Inserción y clave autogenerada ===");
+        int idGenerado = productoDAO.insertarProducto("Auriculares Gaming USB", 49.95, 15, 2);
+        if (idGenerado != -1) {
+            System.out.println("Producto insertado correctamente con ID: " + idGenerado);
+        } else {
+            System.err.println("No se pudo insertar el producto (devuelto -1).");
+        }
     }
 }

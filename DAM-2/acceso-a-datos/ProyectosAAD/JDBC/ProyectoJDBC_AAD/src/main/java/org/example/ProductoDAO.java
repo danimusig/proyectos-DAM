@@ -2,6 +2,7 @@ package org.example;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -56,5 +57,31 @@ public class ProductoDAO {
                         metaData.getColumnTypeName(i));
             }
         }
+    }
+
+    public int insertarProducto(String nombre, double precio, int stock, int categoriaId) {
+        String sql = "INSERT INTO productos (nombre, precio, stock, categoria_id) VALUES (?, ?, ?, ?)";
+
+        try (Connection connection = ConexionDB.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, nombre);
+            ps.setBigDecimal(2, BigDecimal.valueOf(precio));
+            ps.setInt(3, stock);
+            ps.setInt(4, categoriaId);
+
+            int filasAfectadas = ps.executeUpdate();
+            if (filasAfectadas > 0) {
+                try (ResultSet generatedKeys = ps.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        return generatedKeys.getInt(1);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al insertar el producto: " + e.getMessage());
+        }
+
+        return -1;
     }
 }
