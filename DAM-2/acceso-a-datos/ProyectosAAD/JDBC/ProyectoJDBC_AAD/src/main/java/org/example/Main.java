@@ -32,5 +32,16 @@ public class Main {
         } else {
             System.err.println("No se pudo insertar el producto (devuelto -1).");
         }
+
+        System.out.println("\n=== Ejercicio 4: Búsqueda parametrizada (anti-inyección SQL) ===");
+        productoDAO.buscarPorNombre("RATÓN");
+        System.out.println();
+        productoDAO.buscarPorNombre("' OR '1'='1");
+
+        System.out.println("\n=== Ejercicio 4: Eliminación por ID ===");
+        if (idGenerado != -1) {
+            productoDAO.eliminarProducto(idGenerado);
+        }
+        productoDAO.eliminarProducto(9999);
     }
 }
