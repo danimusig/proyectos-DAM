@@ -35,7 +35,6 @@ public class ProcessBuilderLibreofficeTypeConverter {
         LOGGER.info(String.format("Iniciando exportación. Archivo origen: '%s' -> Formato destino: '%s'", archivo, formato));
         long tiempoInicio = System.currentTimeMillis();
 
-
         String[] comandoExportacion = new String[]{
                 "libreoffice",
                 "--headless",
@@ -49,7 +48,6 @@ public class ProcessBuilderLibreofficeTypeConverter {
             exportador.redirectErrorStream(true);
             Process exportadorEnEjecucion = exportador.start();
 
-            // Runtime.exec() mantiene divididas las salidas de e/s y error, ProcessBuilder permite el metodo redirectErrorStream(true) que manda los errores al mismo canal que la e/s.
             // Captura de stdout
             StringBuilder salidaProceso = new StringBuilder();
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(exportadorEnEjecucion.getInputStream()))) {
